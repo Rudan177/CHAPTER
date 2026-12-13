@@ -1,66 +1,967 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SELFSPACE</title>
-    <link rel="stylesheet" href="ss/base.css">
-    <link rel="stylesheet" href="Style/menu.css">
-    <link rel="stylesheet" href="Style/zhengwen.css">
-    <link rel="stylesheet" href="Style/image-preview.css">
-    <link rel="stylesheet" href="Style/footer.css">
-    <link rel="stylesheet" href="Style/video-thumbnail.css">
-    <link rel="preload" href="font/HarmonyOS_SansSC.ttf" as="font" type="font/ttf" crossorigin>
-    <link rel="preload" href="font/RUDAN.otf" as="font" type="font/otf" crossorigin>
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-    <link rel="stylesheet" href="ss/search.css">
-    <link rel="stylesheet" href="ss/menu.css">
-</head>
-<body>
-    <div class="dakuang">
-        <div class="ultra">SELFSPACE</div>
-        <div class="pro">畅 所 欲 言</div>
-        <!-- SS 简洁菜单 -->
-        <div class="ss-menu-btn" id="ssMenuBtn">
-            <span class="material-icons ss-menu-icon ss-menu-hamburger">menu</span>
-            <span class="material-icons ss-menu-icon ss-menu-close">close</span>
-        </div>
-        <div class="ss-menu-panel" id="ssMenuPanel">
-            <button class="ss-menu-item" id="ssThemeItem"></button>
-            <button class="ss-menu-item ss-menu-font-item" id="ssFontItem">Aa</button>
-        </div>
-    </div>
-    <div class="decoration">SELFSPACE</div>
-    <div class="search">
-        <div class="search-box">
-            <span class="material-icons search-icon">search</span>
-            <input type="text" class="search-input" placeholder="搜索" id="searchInput">
-            <button class="search-clear-btn" id="searchClearBtn" title="清除">
-                <span class="material-icons">close</span>
-            </button>
-            <button class="search-time-btn" id="searchTimeBtn" title="仅搜索日期">
-                <span class="material-icons">schedule</span>
-            </button>
-        </div>
-        <div class="no-result" id="noResult">无匹配结果</div>
-    </div>
-    <div class="zhengwen-container">
-    </div>
-    <script src="ss/ss.js" defer></script>
-    <script src="Script/theme.js" defer></script>
-    <script src="ss/version.js" defer></script>
-    <script src="Script/xibao-slider.js" defer></script>
-    <script src="Script/image-preview.js" defer></script>
-    <script src="ss/search.js"></script>
-    <script src="ss/menu.js"></script>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="chapterNext/frame.css">
+        <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+        <title>SELFSPACE</title>
+        <style>
+            /* ---- 主题变量（支持手动深浅色） ---- */
+            :root,
+            [data-theme="light"] {
+                color-scheme: light;
+                --bg-primary: #f4f4f4;
+                --bg-secondary: rgba(255, 255, 255, 0.115);
+                --bg-card: rgba(0, 174, 144, 0.2);
+                --text-primary: #000000;
+                --text-secondary: #333333;
+                --text-muted: #666666;
+                --text-hint: #999999;
+                --border-color: #000000;
+                --menu-icon-color: #000000;
+                --link-color: #000000;
+                --link-hover: blue;
+            }
 
-    <footer>
-        <div class="footp">
-            许可证：ABCD-26W08A<br>
-            <span id="footLastUpdate"></span><br>
-            <span id="footVersion"></span><br>
-            © 2026 ByRUDAN 保留所有权利。
+            /* 自动跟随系统深色模式（无手动设置时生效） */
+            @media (prefers-color-scheme: dark) {
+                :root:not([data-theme]) {
+                    color-scheme: dark;
+                    --bg-primary: #1a1a2e;
+                    --bg-secondary: rgba(255, 255, 255, 0.05);
+                    --bg-card: rgba(0, 174, 144, 0.15);
+                    --text-primary: #ffffff;
+                    --text-secondary: #e0e0e0;
+                    --text-muted: #b0b0b0;
+                    --text-hint: #888888;
+                    --border-color: rgba(255, 255, 255, 0.2);
+                    --menu-icon-color: #ffffff;
+                    --link-color: #ffffff;
+                    --link-hover: #00AE00;
+                }
+            }
+
+            /* 手动覆盖：用户手动切换时优先级高于系统 */
+            [data-theme="dark"] {
+                color-scheme: dark;
+                --bg-primary: #1a1a2e;
+                --bg-secondary: rgba(255, 255, 255, 0.05);
+                --bg-card: rgba(0, 174, 144, 0.15);
+                --text-primary: #ffffff;
+                --text-secondary: #e0e0e0;
+                --text-muted: #b0b0b0;
+                --text-hint: #888888;
+                --border-color: rgba(255, 255, 255, 0.2);
+                --menu-icon-color: #ffffff;
+                --link-color: #ffffff;
+                --link-hover: #00AE00;
+            }
+
+            /* ---- 字体切换 ---- */
+            [data-font="serif"] {
+                --font-family: 'NotoSerif', 'HMSC', serif, sans-serif;
+            }
+
+            @font-face {
+                font-family: 'NotoSerif';
+                src: url('font/NotoSerif.otf') format('opentype');
+                font-style: normal;
+                font-display: swap;
+            }
+
+            /* 菜单锚定在欢迎卡片内；底部外边距与搜索框下方间距（20px）保持一致 */
+            .welc {
+                position: relative;
+                margin-bottom: 20px;
+            }
+
+            /* ---- 正文内的图片（JSON 中的 img 块） ---- */
+            .zhengwen img {
+                display: block;
+                max-width: 100%;
+                height: auto;
+                margin: 0 auto;
+                border-radius: 8px;
+            }
+
+            .zhengwen sup {
+                font-size: 0.65em;
+                color: var(--text-muted);
+            }
+
+            /* ---- 音频（JSON 中的 audio 字段） ---- */
+            .zhengwen .audio-player {
+                display: block;
+                width: 100%;
+                max-width: 600px;
+                margin: 4px auto 18px;
+            }
+
+            /* ---- SS 简洁菜单 ---- */
+            .ss-menu-btn {
+                position: absolute;
+                bottom: 10px;
+                right: 10px;
+                width: 28px;
+                height: 28px;
+                border: none;
+                background: transparent;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0;
+                z-index: 10000;
+                transition: all 0.3s ease;
+            }
+
+            .ss-menu-btn .ss-menu-icon {
+                position: absolute;
+                font-size: 24px;
+                color: var(--text-primary);
+                transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+
+            .ss-menu-btn .ss-menu-hamburger {
+                opacity: 1;
+                transform: rotate(0deg) scale(1);
+            }
+
+            .ss-menu-btn .ss-menu-close {
+                opacity: 0;
+                transform: rotate(90deg) scale(0.3);
+            }
+
+            .ss-menu-btn.open .ss-menu-hamburger {
+                opacity: 0;
+                transform: rotate(-90deg) scale(0.3);
+            }
+
+            .ss-menu-btn.open .ss-menu-close {
+                opacity: 1;
+                transform: rotate(0deg) scale(1);
+            }
+
+            /* ---- 弹出面板 ---- */
+            .ss-menu-panel {
+                position: absolute;
+                bottom: 44px;
+                right: 10px;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 6px;
+                opacity: 0;
+                transform: translateY(16px);
+                pointer-events: none;
+                transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+                z-index: 9999;
+            }
+
+            .ss-menu-panel.open {
+                opacity: 1;
+                transform: translateY(0);
+                pointer-events: auto;
+            }
+
+            /* 子按钮依次出现效果 */
+            .ss-menu-panel.open .ss-menu-item:nth-child(1) {
+                transition-delay: 0.05s;
+            }
+
+            .ss-menu-panel.open .ss-menu-item:nth-child(2) {
+                transition-delay: 0.1s;
+            }
+
+            .ss-menu-item {
+                width: 28px;
+                height: 28px;
+                border: none;
+                background: transparent;
+                cursor: pointer;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 0;
+                color: var(--text-secondary);
+                font-size: 24px;
+                transition: all 0.25s ease;
+                position: relative;
+            }
+
+            /* 让 Material Icons 继承按钮字号，与汉堡图标统一 */
+            .ss-menu-item .material-icons {
+                font-size: inherit;
+            }
+
+            /* 锁定状态：右上角小锁图标 */
+            .ss-menu-item .lock-icon {
+                display: none;
+                position: absolute;
+                top: -2px;
+                right: -2px;
+                width: 8px;
+                height: 8px;
+                fill: var(--menu-icon-color);
+            }
+
+            .ss-menu-item.locked .lock-icon {
+                display: inline;
+            }
+
+            /* 字体按钮：Aa 图标 */
+            .ss-menu-font-item {
+                font-family: var(--font-family);
+                font-weight: 700;
+                letter-spacing: 0.5px;
+                font-size: 14px;
+            }
+
+            /* ---- 搜索框 ---- */
+            .search {
+                width: 75%;
+                margin: 0 auto 30px;
+            }
+
+            .search-box {
+                display: flex;
+                align-items: center;
+                background: var(--bg-secondary);
+                border: 2px solid var(--border-color);
+                backdrop-filter: blur(10px);
+                border-radius: 12px;
+                padding: 8px;
+                animation: kuangjia 0.6s ease-out 1;
+                transition: border-color 0.3s ease;
+                gap: 12px;
+                overflow: hidden;
+            }
+
+            .search-icon {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 8px;
+                border-radius: 8px;
+                font-size: 24px;
+                color: var(--text-hint);
+                user-select: none;
+            }
+
+            .search-box:focus-within {
+                border-color: var(--text-primary);
+            }
+
+            .search-input {
+                flex: 1;
+                margin-left: -12px;
+                border: none;
+                outline: none;
+                background: transparent;
+                font-family: var(--font-family);
+                font-size: 16px;
+                color: var(--text-primary);
+                padding: 12px 4px;
+            }
+
+            .search-input::placeholder {
+                color: var(--text-hint);
+            }
+
+            .search-time-btn {
+                background: transparent;
+                border: none;
+                cursor: pointer;
+                padding: 8px;
+                border-radius: 8px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--text-muted);
+                transition: all 0.2s ease;
+            }
+
+            .search-time-btn:hover {
+                background: rgba(0, 174, 144, 0.12);
+                color: var(--text-primary);
+            }
+
+            .search-time-btn.active {
+                color: var(--text-primary);
+                background: rgba(0, 174, 144, 0.35);
+                box-shadow: inset 0 0 0 1.5px rgba(0, 174, 144, 0.5);
+            }
+
+            .search-clear-btn {
+                background: none;
+                border: none;
+                cursor: pointer;
+                padding: 0;
+                margin-right: -12px;
+                line-height: 1;
+                display: none;
+                align-items: center;
+                justify-content: center;
+                color: var(--text-hint);
+                transition: color 0.2s ease;
+            }
+
+            .search-clear-btn .material-icons {
+                font-size: 16px;
+            }
+
+            .search-clear-btn:hover {
+                color: var(--text-primary);
+            }
+
+            .search-clear-btn.visible {
+                display: flex;
+            }
+
+            .no-result {
+                text-align: center;
+                font-family: var(--font-family);
+                font-size: 18px;
+                color: var(--text-muted);
+                padding: 40px;
+                display: none;
+            }
+
+            .no-result.show {
+                display: block;
+            }
+
+            /* ---- 高亮样式 ---- */
+            mark {
+                background: rgba(0, 174, 144, 0.35);
+                color: inherit;
+                border-radius: 3px;
+                padding: 0 2px;
+            }
+
+            .zhengwen h1.highlight {
+                background: rgba(0, 174, 144, 0.25);
+                border-radius: 8px;
+                padding: 4px 12px;
+            }
+
+            @media (max-width: 768px) {
+                /* 卡片改为内容自适应高度 + 底部预留菜单条，避免文字被固定高度挤出、图标压住文字 */
+                .welc {
+                    height: auto;
+                    box-sizing: border-box; /* 让 90% 宽度包含左右内边距，与搜索框同宽 */
+                    padding: 36px 16px 48px;
+                }
+
+                .ss-menu-btn {
+                    width: 24px;
+                    height: 24px;
+                }
+
+                .ss-menu-btn .ss-menu-icon {
+                    font-size: 22px;
+                }
+
+                /* 移动端菜单改为横向工具条，整体落在卡片底部预留区内 */
+                .ss-menu-panel {
+                    flex-direction: row;
+                    align-items: center;
+                    bottom: 10px;
+                    right: 44px;
+                    gap: 6px;
+                    transform: translateX(16px);
+                }
+
+                .ss-menu-panel.open {
+                    transform: translateX(0);
+                }
+
+                .ss-menu-item {
+                    width: 24px;
+                    height: 24px;
+                    font-size: 22px;
+                }
+
+                .ss-menu-font-item {
+                    font-size: 12px;
+                }
+
+                .search {
+                    width: 90%;
+                }
+            }
+
+            @media (max-width: 480px) {
+                /* 与欢迎卡片、正文容器保持一致（90%） */
+                .search {
+                    width: 90%;
+                }
+
+                .search-input {
+                    font-size: 14px;
+                }
+            }
+
+            @media (max-width: 400px) {
+                .search-box {
+                    padding: 6px;
+                    gap: 6px;
+                }
+
+                .search-icon {
+                    padding: 4px;
+                    font-size: 20px;
+                }
+
+                .search-time-btn {
+                    padding: 4px;
+                }
+
+                .search-clear-btn .material-icons {
+                    font-size: 14px;
+                }
+
+                .search-input {
+                    margin-left: -6px;
+                    padding: 8px 2px;
+                }
+
+                .search-clear-btn {
+                    margin-right: -6px;
+                }
+            }
+
+            @media (max-width: 300px) {
+                .search-box {
+                    padding: 4px;
+                    gap: 4px;
+                }
+
+                .search-icon {
+                    padding: 2px;
+                    font-size: 16px;
+                }
+
+                .search-time-btn {
+                    padding: 2px;
+                    font-size: 16px;
+                }
+
+                .search-clear-btn .material-icons {
+                    font-size: 12px;
+                }
+
+                .search-input {
+                    margin-left: -4px;
+                    padding: 6px 1px;
+                    font-size: 12px;
+                }
+
+                .search-clear-btn {
+                    margin-right: -4px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="decoration">SELFSPACE</div>
+        <div class="welc">
+            <div class="ultra">SELFSPACE</div>
+            <div class="pro">畅 所 欲 言</div>
+            <!-- SS 简洁菜单 -->
+            <div class="ss-menu-btn" id="ssMenuBtn">
+                <span class="material-icons ss-menu-icon ss-menu-hamburger">menu</span>
+                <span class="material-icons ss-menu-icon ss-menu-close">close</span>
+            </div>
+            <div class="ss-menu-panel" id="ssMenuPanel">
+                <button class="ss-menu-item" id="ssThemeItem"></button>
+                <button class="ss-menu-item ss-menu-font-item" id="ssFontItem">Aa</button>
+            </div>
         </div>
-    </footer>
-</body>
+        <div class="search">
+            <div class="search-box">
+                <span class="material-icons search-icon">search</span>
+                <input type="text" class="search-input" placeholder="搜索" id="searchInput">
+                <button class="search-clear-btn" id="searchClearBtn" title="清除">
+                    <span class="material-icons">close</span>
+                </button>
+                <button class="search-time-btn" id="searchTimeBtn" title="仅搜索日期">
+                    <span class="material-icons">schedule</span>
+                </button>
+            </div>
+            <div class="no-result" id="noResult">无匹配结果</div>
+        </div>
+        <div class="zhengwen-container">
+            <div class="zhengwen">
+                <h1>2026年12月13日 星期日 15:12</h1>
+                <audio controls class="audio-player" preload="metadata">
+                    <source src="audio/261213.mp3" type="audio/mpeg">
+                    您的浏览器不支持音频播放。
+                </audio>
+                <p>很多人会说我的歌品很奇怪。</p>
+                <p>大概2020年底左右，我开始听音乐。当时没有手机，用的是那种MP3，就是从电脑下载连有线耳机那种。那个时候听的歌风格很杂，就是什么都听得进，但其实也没有说什么是特别喜欢的。实话说吧，能下载进MP3的音乐也都是些免费下载的，没啥好听的。</p>
+                <p>2021年开始用iPad。那个时候我主要使用QQ音乐，逐渐形成了我的音乐喜好。其实我也不懂什么ACG什么VOCALOID的，只是觉得挺好听的。</p>
+                <p>后来，2022年，因为小天才手表，我转成了网易云音乐。众所周知的，网易云音乐他里面这种二次元、网络创作者类比较丰富，我听这类歌也就更多了。我还记得当年，我是穷屌丝，买不起VIP，为了听VIP曲目，还去录屏然后用MP3转换器转换导入音乐APP，现在看来当时还挺滑稽的。</p>
+                <p>2022到2024年我的个人审美有一个比较大的跨度，听的歌也比较杂。因为当时使用社交媒体比较重度，基本上九成时间都在使用B站，所听的歌比较多的是网络热门。这中间还有一个小故事，就是我和一个朋友当时玩Minecraft，莫名其妙《最炫民族风》的开头段特别上瘾，那段时间我就特别喜欢听凤凰传奇，没几个月，凤凰传奇就莫名其妙的火了。</p>
+                <p>2024年暑假，绕了一圈，我听的歌曲风又转回来了。准确来说是转回来了一半。那个时候我在QQ音乐买了人生中第一张数字专辑——洛天依的《再生》。我知道有些人可能说数字专辑这种东西就是坑人的有病才会去买，但我说实我买这个专辑我至今不后悔，甚至后来在网易云音乐又买了一遍。</p>
+                <p>上初中之后，听歌的时间被压缩了，大多数时候都是晚上助眠。我逐渐开始听HOYO-MiX的原声带纯音乐，其中我最喜欢的是《原神》的璃月专辑《皎月云间之梦》，至今我仍然认为这是HOYO-MiX纯音乐的巅峰之作。</p>
+                <p>那些时候我比较痴迷于国际软件。Spotify一度成为我最喜爱的音乐软件，要不是不好订阅，我可能至今仍在使用。Spotify最牛逼的点固然是他的推歌机制，我也是才知道原来HOYO-MiX的单曲也这么厉害。</p>
+                <p>从2024年底到2025年底，我的播放列表几乎就只有HOYO-MiX了。这期间我换了很多软件，从QQ音乐到网易云音乐，穿插Spotify，后来是Apple Music，换了鸿蒙系统又换回了QQ音乐。</p>
+                <p>2025年8月，我尝试使用Apple Music的雷达功能。虽然很多人说Apple Music的雷达功能推的歌都很奇怪，但对我来说它并非如此。一首《追光使者》，直接把我拉回2022那个冬天（这么写是不是有点AI了）。</p>
+                <p>2026年1月，我被《乐鸣东方》震撼了。从此一发不可收拾。</p>
+                <p>回到“歌品”的问题。对于“怪”，重点在我们如何定义这个字。你固然可以说ACG/虚拟歌手是小众、是非主流。但同时，我是否也可以认为当今的中文流行乐也是“怪”的呢？一方面，一些音乐不需要靠有多好听吸引粉丝，需要的是歌者的脸，另一方面，难听不让人骂，但凡有点负面的言论就会有一群“狂热粉丝”群起而攻之。</p>
+                <p>“歌品”只是个人审美，只要不是什么杀人放火、霸凌歧视，就没什么好坏之分。</p>
+                <p>有些人会拿所谓的“口水歌”说是。一些人会不喜欢口水歌，是非常正常的事情，就像我不喜欢爱得死去活来、为了你我可以去死、今生只为遇见你的歌一样。再说口水歌的定义问题。口水歌定义指的是歌词或旋律很容易使人记忆、使人上头。但它指的只是一首歌，而不是一个歌者，特别是对于虚拟歌手，他们可能会有各种风格，其曲风和歌曲的深度都会有所不同。</p>
+                <p>很多人对虚拟歌手会有很多的误解。其实我不经常刷社交媒体，所以对互联网上的一些节奏不太了解，或者说知道得很晚。最近的花骨朵825事件，我也是在《一一》专辑换了源之后才知道的。我看到的信息是，有人在争论说对于虚拟歌手，没出事就是偶像，出了事就是乐器。对于所谓的虚拟偶像or乐器之争，我认为这是完全没有意义的事情。对于粉丝来说固然是偶像，但从技术上来说他就是乐器，这两个不相冲突。出了事的时候，向不了解的人解释这是个什么东西，为什么会出事，这与他作为一个虚拟偶像并不冲突。我们可以拿黄仁勋来类比，他在Nvidia的职位是CEO，尽管他在私生活中做了一些不道德的事情，但这不代表他不是一个好的CEO，你们可以骂他对自己的家人不忠，但我们也必须承认是他一手把Nvidia做成了全球市值第二甚至是曾经的第一的公司。我不愿意说什么清醒认知、独立思考，但我想说的是，上网发言得有点基本的判断能力吧？不求万事俱解，不解就闭嘴。</p>
+                <p>非常感谢你能够看完。今天这段内容的灵感主要来自于与一位朋友的深入交流，我非常的真心地发表了一些自己的观点（尽管部分内容可能稍有偏激）。</p>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年12月13日 星期日 05:44</h1>
+                <p>很多时候会有很多灵感，但是在很多特定的条件下没有办法把灵感记录下来。虽然说现在设立了这个随笔的文件，但这只局限于我在使用这一部手机的时候。</p>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年12月12日 星期六 19:12</h1>
+                <p>为什么我晚上睡觉的时候要听东西，甚至宁愿放激烈的音乐也不以平静的状态入睡？因为音乐或文本内容可以分散大脑注意力而不胡思乱想，而胡思乱想比这些情况更容易阻止我的正常入睡。</p>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年8月6日 星期四 23:41</h1>
+                <div style="text-align:center;margin:20px 0">
+                    <img src="images/260806/01.png" alt="图片" style="width: 75%" loading="lazy">
+                </div>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年7月30日 星期四 19:04</h1>
+                <h2>华为终端公司毫无底线的抄袭</h2>
+                <div style="text-align:center;margin:20px 0">
+                    <img src="images/260730/1.jpg" alt="nova16se" style="width: 45%" loading="lazy">
+                </div>
+                <p>nova 15 / 16 即便再丑，仍是由华为终端公司设计的产品；甚至 nova 11 SE 这个被骂惨了的产品，都是华为终端公司设计的。如果我是 nova SE 的消费者，让我去买 nova 11 SE，都绝对不会买这种垃圾东西——拿出去都丢人！</p>
+                <p>即便说华为终端公司已经是不要脸了，认为靠抄袭才有未来，前段时间某国企 Power 手机以及 600 手机 <strong>完全照搬</strong> iPhone 17 Pro 系列产品已经被骂成什么样了，华为终端公司看不到吗？</p>
+                <div style="text-align:center;margin:20px 0">
+                    <img src="images/260730/2.webp" alt="靠抄袭是没有未来的" style="width: 75%" loading="lazy">
+                </div>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年7月29日 星期三 21:30</h1>
+                <div style="text-align:center;margin:20px 0">
+                    <img src="images/260729/4.png" alt="图片" style="width: 80%" loading="lazy">
+                </div>
+                <h2>BRD的OOOInterface是不是抄袭Chrome了？</h2>
+                <p>如题，我认为BRD的浏览器插件OOOInterface抄袭了Google旗下的Chrome浏览器</p>
+                <p>起因是我刷到了一条OOOInterface的广告，原本只是有点怀疑，但抱着这份怀疑去搜索后，我完全肯定了我的想法</p>
+                <p>OOOInterface和Chrome命名属于完全不同的两个圈子，却都是一样的首页，而且连搜索框都很像，这是否有些过于巧合了？而且在上图中，他们都有logo,连这点也要超<sup>[1]</sup>吗？</p>
+                <p class="se">注释：[1] “超”，同“抄”，此在参考文献中亦有记载。</p>
+                <p>甚至OOOInterface的布局，边距还刻意避开了Ch，rome<sup>[1]</sup>布局的边距，这不就是抄袭后为了整出一副“像又不像”的样子吗？</p>
+                <p class="se">注释：[1] “Ch，rome”，同“Chrome”，此在参考文献中亦有记载。</p>
+                <p>OOOInterface虽然已经有些热度了，但也不代表他可以随便抄袭，我也是真服了，永远支持Chrome</p>
+                <p>#ByRUDAN #OOOInterface #Goooooooogle #Chrome #抄袭 #抄袭可耻</p>
+                <p>二编：又发现了好几个抄袭Chrome的浏览器首页插件，我也是真服了，一个能跟OOOInterface比的都没有！</p>
+                <p>OOOInterface真他妈好用，哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈哈！</p>
+                <h3>参考文献：</h3>
+                <div style="text-align:center;margin:20px 0">
+                    <img src="images/260729/3.JPG" alt="参考文献" style="width: 60%" loading="lazy">
+                </div>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年7月29日 星期三 15:38</h1>
+                <h2>OOOInterface BS183</h2>
+                <p>OOOInterface 29 BS183 新增搜索引擎锁定功能，新增主题菜单前往主题商店入口，主题导入体验优化，关于页面 OOOInterface 图标大小优化，关于页面 OOOInterface 官网描述文本修改。</p>
+                <p><a href="https://github.com/Rudan177/OOOInterface/archive/refs/heads/test.zip">点击此处获取最新版本</a></p>
+                <h2>OOOInterface 主题商店 v0.2</h2>
+                <div style="text-align:center;margin:20px 0">
+                    <img src="images/260729/1.png" alt="主题商店" style="width: 75%" loading="lazy">
+                </div>
+                <div style="text-align:center;margin:20px 0">
+                    <img src="images/260729/2.png" alt="主题商店-细节" style="width: 75%" loading="lazy">
+                </div>
+                <h2>爱党爱国</h2>
+                <p>有件事我忍很久了，今天不吐不快。请睁大眼睛看清楚了，您现在用的是 Beta 版 OOOInterface。Beta版是干嘛的呢，是让我们用户去测试，去发现问题，用正规渠道反馈问题的。我记得我当年发的 InterfacePro (Refiner) 的邀请函里讲得很清楚，说我们这个是吧，是测试的，为更棒的 OOOInterface 预备好的。现在是什么情况呢，有的人就是装完了玩两下，就再也不打开了；更有甚者安装了看都不看一眼，更别说测试了；好不容易测出来一个bug，这下完了，我的未读通知又要99+了。</p>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年7月28日 星期二 00:22</h1>
+                <p>Vibe 了个简单的主题商店。实话说还很粗糙，但没办法，昨天<sup>[1]</sup>说了要发 Minecraft 主题的，就先将就一下吧。</p>
+                <p class="se">注释：[1] 按照米哈游的计时方法，四点才算下一天（我只知道米哈游这么干，如有其他更早的，致歉）</p>
+                <p><a href="https://ooointerface.byrudan.workers.dev/themes/store">商店地址</a>
+                    <a href="https://ooointerface.byrudan.workers.dev/themes/repo/minecraft/minecraft.json">直接下载主题</a></p>
+                <p>Minecraft 的主题是优化好了，应该是没啥问题的了。额，如果有，请反馈。</p>
+                <div style="text-align:center;margin:20px 0">
+                    <img src="images/mcthemes2.png" alt="MC主题主页面" style="width: 75%" loading="lazy">
+                </div>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年7月26日 星期日 21:54</h1>
+                <p>OOOInterface 29 BS180 现已发布。修复了一些主题的问题。</p>
+                <p>今天做了个Minecraft主题，大改的那种，等优化完了发出去。</p>
+                <div style="text-align:center;margin:20px 0">
+                    <img src="images/mcthemes2.png" alt="MC主题主页面" style="width: 75%" loading="lazy">
+                </div>
+                <div style="text-align:center;margin:20px 0">
+                    <img src="images/mcthemes1.png" alt="MC主题设置页" style="width: 75%" loading="lazy">
+                </div>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年7月26日 星期日 18:33</h1>
+                <p>全天候问好！</p>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年7月26日 星期日 13:07</h1>
+                <p>早上好！</p>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年7月25日 星期六 22:36</h1>
+                <p>星穹列车的星期日，我警告你，请停止你的拉条行为！</p>
+                <p>我不想再看到知更鸟唱歌！尤其今天是星期六！</p>
+            </div>
+            <div class="zhengwen">
+                <h1>2026年7月25日 星期六 18:45</h1>
+                <p>卑鄙我去吧，瞬间就爱上雷神！</p>
+            </div>
+        </div>
+        <script>
+            // ---- SS 简洁菜单：深浅色 + 字体切换 ----
+            document.addEventListener('DOMContentLoaded', function () {
+                'use strict';
+
+                var menuBtn = document.getElementById('ssMenuBtn');
+                var menuPanel = document.getElementById('ssMenuPanel');
+                var themeItem = document.getElementById('ssThemeItem');
+                var fontItem = document.getElementById('ssFontItem');
+                var html = document.documentElement;
+                var isOpen = false;
+                var LOCK_KEY = 'ss_theme_lock';
+                var FONT_KEY = 'font';
+
+                if (!menuBtn || !menuPanel || !themeItem || !fontItem) return;
+
+                // 更新主题图标（检测实际视觉主题）
+                function updateThemeIcon() {
+                    var theme = html.getAttribute('data-theme');
+                    if (!theme) {
+                        // 系统跟随模式 → 读取系统偏好
+                        theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                    }
+                    var isDark = theme === 'dark';
+                    themeItem.innerHTML = (isDark
+                        ? '<span class="material-icons">light_mode</span>'
+                        : '<span class="material-icons">dark_mode</span>')
+                        + '<svg class="lock-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 -960 960 960" width="20" height="20" fill="currentColor"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z" /></svg>';
+                }
+
+                // 更新锁定状态
+                function updateLockState() {
+                    var locked = localStorage.getItem(LOCK_KEY);
+                    themeItem.classList.toggle('locked', !!locked);
+                }
+
+                // 应用主题（不保存到 localStorage）
+                function setTheme(theme) {
+                    html.setAttribute('data-theme', theme);
+                }
+
+                // 切换到系统跟随（清除 data-theme，让 @media 接管）
+                function followSystem() {
+                    html.removeAttribute('data-theme');
+                }
+
+                // 应用字体
+                function applyFont(font) {
+                    if (font === 'serif') {
+                        html.setAttribute('data-font', 'serif');
+                    } else {
+                        html.removeAttribute('data-font');
+                    }
+                }
+
+                // 切换字体并保存
+                function toggleFont() {
+                    var next = html.getAttribute('data-font') === 'serif' ? 'hmsc' : 'serif';
+                    applyFont(next);
+                    localStorage.setItem(FONT_KEY, next);
+                }
+
+                // 初始化
+                function initTheme() {
+                    var locked = localStorage.getItem(LOCK_KEY);
+                    if (locked) {
+                        // 锁定状态：恢复锁定的主题
+                        setTheme(locked);
+                    } else {
+                        // 未锁定：跟随系统
+                        followSystem();
+                    }
+                    updateThemeIcon();
+                    updateLockState();
+                }
+
+                // 切换菜单
+                function toggleMenu(open) {
+                    isOpen = open !== undefined ? open : !isOpen;
+                    menuBtn.classList.toggle('open', isOpen);
+                    menuPanel.classList.toggle('open', isOpen);
+                }
+
+                // 关闭菜单（点击外部）
+                function closeMenu(e) {
+                    if (!isOpen) return;
+                    if (menuBtn.contains(e.target) || menuPanel.contains(e.target)) return;
+                    toggleMenu(false);
+                }
+
+                // ---- 事件绑定 ----
+
+                menuBtn.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    toggleMenu();
+                });
+
+                // 主题切换（左键：临时切换，不保存）
+                themeItem.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    var current = html.getAttribute('data-theme');
+                    if (!current) {
+                        // 系统跟随状态 → 检测当前系统主题
+                        var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                        setTheme(systemDark ? 'light' : 'dark');
+                    } else {
+                        var next = current === 'dark' ? 'light' : 'dark';
+                        setTheme(next);
+                    }
+                    // 解锁（切换即解除锁定）
+                    localStorage.removeItem(LOCK_KEY);
+                    updateThemeIcon();
+                    updateLockState();
+                    setTimeout(function () { toggleMenu(false); }, 200);
+                });
+
+                // 主题锁定（右键：锁定当前主题到 localStorage）
+                themeItem.addEventListener('contextmenu', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    var locked = localStorage.getItem(LOCK_KEY);
+                    if (locked) {
+                        // 已锁定 → 解锁
+                        localStorage.removeItem(LOCK_KEY);
+                        followSystem();
+                    } else {
+                        // 未锁定 → 锁定当前主题
+                        var current = html.getAttribute('data-theme');
+                        if (!current) {
+                            // 系统跟随中 → 检测系统主题并锁定
+                            current = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                            setTheme(current);
+                        }
+                        localStorage.setItem(LOCK_KEY, current);
+                    }
+                    updateThemeIcon();
+                    updateLockState();
+                    // 不关闭菜单，让用户看到锁定反馈
+                });
+
+                // 字体切换
+                fontItem.addEventListener('click', function (e) {
+                    e.stopPropagation();
+                    toggleFont();
+                    setTimeout(function () { toggleMenu(false); }, 200);
+                });
+
+                // 点击页面其它区域关闭
+                document.addEventListener('click', closeMenu);
+
+                // 监听系统深色模式变化（未锁定时自动跟随）
+                var mql = window.matchMedia('(prefers-color-scheme: dark)');
+                mql.addEventListener('change', function () {
+                    if (!localStorage.getItem(LOCK_KEY)) {
+                        followSystem();
+                        updateThemeIcon();
+                    }
+                });
+
+                // 监听主题变化同步图标
+                var themeObserver = new MutationObserver(function () {
+                    updateThemeIcon();
+                });
+                themeObserver.observe(html, { attributes: true, attributeFilter: ['data-theme'] });
+
+                // 启动
+                initTheme();
+                if (localStorage.getItem(FONT_KEY) === 'serif') applyFont('serif');
+            });
+
+            // ---- 搜索框 ----
+            document.addEventListener('DOMContentLoaded', function () {
+                'use strict';
+
+                var searchInput = document.getElementById('searchInput');
+                var searchTimeBtn = document.getElementById('searchTimeBtn');
+                var searchClearBtn = document.getElementById('searchClearBtn');
+                var noResult = document.getElementById('noResult');
+                var timeOnlyMode = false;
+                var originalHTMLMap = new WeakMap();
+
+                if (!searchInput || !searchTimeBtn || !searchClearBtn || !noResult) return;
+
+                // 转义正则特殊字符
+                function escapeRegExp(str) {
+                    return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                }
+
+                // 保存文章原始 HTML（仅一次）
+                function saveOriginal(article) {
+                    if (!originalHTMLMap.has(article)) {
+                        originalHTMLMap.set(article, article.innerHTML);
+                    }
+                }
+
+                // 恢复单篇文章
+                function restoreArticle(article) {
+                    var original = originalHTMLMap.get(article);
+                    if (original !== undefined) {
+                        article.innerHTML = original;
+                    }
+                }
+
+                // 恢复全部文章
+                function restoreAll() {
+                    document.querySelectorAll('.zhengwen-container .zhengwen').forEach(restoreArticle);
+                }
+
+                // 获取元素文本（可选排除特定选择器内的内容）
+                function getTextExcluding(element, excludeSelector) {
+                    if (!excludeSelector) return element.textContent;
+                    var walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT, {
+                        acceptNode: function (node) {
+                            return node.parentElement && node.parentElement.closest(excludeSelector)
+                                ? NodeFilter.FILTER_REJECT
+                                : NodeFilter.FILTER_ACCEPT;
+                        }
+                    });
+                    var text = '';
+                    while (walker.nextNode()) {
+                        text += walker.currentNode.textContent;
+                    }
+                    return text;
+                }
+
+                // 在元素内高亮所有匹配文本（可选排除特定选择器内的文本节点）
+                function highlightTextInElement(element, query, excludeSelector) {
+                    if (!query) return;
+                    var escaped = escapeRegExp(query);
+                    var regex = new RegExp(escaped, 'gi');
+
+                    var acceptFilter = excludeSelector
+                        ? function (node) {
+                            return node.parentElement && node.parentElement.closest(excludeSelector)
+                                ? NodeFilter.FILTER_REJECT
+                                : NodeFilter.FILTER_ACCEPT;
+                        }
+                        : null;
+
+                    var treeWalker = document.createTreeWalker(
+                        element,
+                        NodeFilter.SHOW_TEXT,
+                        acceptFilter ? { acceptNode: acceptFilter } : null,
+                        false
+                    );
+                    var textNodes = [];
+                    while (treeWalker.nextNode()) {
+                        textNodes.push(treeWalker.currentNode);
+                    }
+
+                    textNodes.forEach(function (node) {
+                        if (node.parentNode === null) return;
+                        var text = node.textContent;
+                        regex.lastIndex = 0;
+                        if (!regex.test(text)) return;
+
+                        var fragment = document.createDocumentFragment();
+                        var lastIndex = 0;
+                        regex.lastIndex = 0;
+                        var match;
+                        while ((match = regex.exec(text)) !== null) {
+                            var before = text.substring(lastIndex, match.index);
+                            if (before) fragment.appendChild(document.createTextNode(before));
+                            var mark = document.createElement('mark');
+                            mark.textContent = match[0];
+                            fragment.appendChild(mark);
+                            lastIndex = regex.lastIndex;
+                        }
+                        var remaining = text.substring(lastIndex);
+                        if (remaining) fragment.appendChild(document.createTextNode(remaining));
+                        node.parentNode.replaceChild(fragment, node);
+                    });
+                }
+
+                // 主搜索函数
+                function performSearch() {
+                    var query = searchInput.value.trim().toLowerCase();
+                    var articles = document.querySelectorAll('.zhengwen-container .zhengwen');
+                    var hasVisible = false;
+
+                    // 先恢复所有文章原始内容（清除之前的高亮）
+                    restoreAll();
+
+                    // 控制清除按钮显隐
+                    if (searchInput.value.trim()) {
+                        searchClearBtn.classList.add('visible');
+                    } else {
+                        searchClearBtn.classList.remove('visible');
+                    }
+
+                    if (!query) {
+                        articles.forEach(function (a) { a.style.display = ''; });
+                        noResult.classList.remove('show');
+                        return;
+                    }
+
+                    articles.forEach(function (article) {
+                        var shouldShow = false;
+
+                        if (timeOnlyMode) {
+                            // 仅搜索日期模式：匹配则整行 h1 高亮
+                            var h1 = article.querySelector('h1');
+                            if (h1) {
+                                var h1Text = h1.textContent.toLowerCase();
+                                if (h1Text.indexOf(query) !== -1) {
+                                    shouldShow = true;
+                                    h1.classList.add('highlight');
+                                }
+                            }
+                        } else {
+                            // 全文搜索模式：匹配文字高亮（排除 h1）
+                            var allText = getTextExcluding(article, 'h1').toLowerCase();
+                            if (allText.indexOf(query) !== -1) {
+                                shouldShow = true;
+                                highlightTextInElement(article, query, 'h1');
+                            }
+                        }
+
+                        article.style.display = shouldShow ? '' : 'none';
+                        if (shouldShow) hasVisible = true;
+                    });
+
+                    noResult.classList.toggle('show', !hasVisible);
+                }
+
+                // ---- 事件绑定 ----
+
+                searchTimeBtn.addEventListener('click', function () {
+                    timeOnlyMode = !timeOnlyMode;
+                    this.classList.toggle('active');
+                    performSearch();
+                });
+
+                searchClearBtn.addEventListener('click', function () {
+                    searchInput.value = '';
+                    searchInput.focus();
+                    performSearch();
+                });
+
+                searchInput.addEventListener('input', performSearch);
+
+                // 保存页面上已有的文章原始 HTML
+                document.querySelectorAll('.zhengwen-container .zhengwen').forEach(saveOriginal);
+            });
+        </script>
+    </body>
 </html>
